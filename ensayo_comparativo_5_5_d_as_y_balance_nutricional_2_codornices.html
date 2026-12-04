@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ensayo 5+5 Días, Digestibilidad y Balance — 2 Codornices</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js con respaldo automático si no hay conexión -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.65;
+    }
+    .step-pill-active {
+      background-color: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Notificaciones y confirmaciones en pantalla -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Encabezado principal -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-amber-100 border border-amber-200 flex items-center justify-center text-2xl shrink-0" aria-hidden="true">
+          🐦
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-2xl font-bold tracking-tight text-slate-900">
+              Ensayo 5+5 Días y Digestibilidad — 2 Codornices
+            </h1>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+              Dieta propia vs. Alimento Solla
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Guía paso a paso: fórmula de 10 kg, registro diario (servido, sobrante, consumo y heces), % de digestibilidad y gráficas comparativas
+          </p>
+        </div>
+      </div>
+
+      <!-- Barra de acciones rápidas -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <span
+          id="save-status-badge"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200"
+        >
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="save-status-text">Guardado automático</span>
+        </span>
+        <button
+          type="button"
+          id="btn-load-user-trial"
+          class="px-3 py-2 text-xs sm:text-sm font-bold rounded-xl bg-amber-500 hover:bg-amber-600 text-white transition cursor-pointer"
+        >
+          ★ Cargar mis datos del ensayo (Dieta propia + Solla)
+        </button>
+        <button
+          type="button"
+          id="btn-save-now"
+          class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer"
+        >
+          💾 Guardar ahora
+        </button>
+        <button
+          type="button"
+          id="btn-export-json"
+          class="px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition cursor-pointer"
+        >
+          ⬇ JSON
+        </button>
+        <button
+          type="button"
+          id="btn-export-csv"
+          class="px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition cursor-pointer"
+        >
+          ⬇ CSV
+        </button>
+        <label
+          for="import-json-input"
+          class="px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition cursor-pointer"
+        >
+          ⬆ Importar JSON
+          <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" />
+        </label>
+        <button
+          type="button"
+          id="btn-reset-all"
+          class="px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer"
+        >
+          ↺ Restablecer mis datos
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Navegación guiada por pasos + opción "Ver todo" para mayor claridad -->
+    <nav aria-label="Pasos de la aplicación" class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-2 flex-wrap">
+        <button type="button" data-step-view="all" class="step-nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 cursor-pointer step-pill-active">
+          Vista completa (Todo en orden)
+        </button>
+        <button type="button" data-step-view="1" class="step-nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">
+          Paso 1: Fórmula 10 kg y Dietas
+        </button>
+        <button type="button" data-step-view="2" class="step-nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">
+          Paso 2: Registro Diario (10 días)
+        </button>
+        <button type="button" data-step-view="3" class="step-nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">
+          Paso 3: Digestibilidad y Gráficas
+        </button>
+      </div>
+      <div class="text-xs text-slate-500">
+        Lote: <strong>2 codornices</strong> · Bloque 1 (Días 1–5) vs. Bloque 2 (Días 6–10)
+      </div>
+    </nav>
+
+    <!-- Gestor sencillo de ensayos guardados en el navegador -->
+    <section aria-labelledby="trials-vault-heading" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <h2 id="trials-vault-heading" class="text-base sm:text-lg font-bold text-slate-900">
+            Mis Ensayos Guardados en este Navegador
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Todo lo que escribes se guarda solo en este navegador. Puedes crear un ensayo vacío o guardar copias con nombre.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            id="btn-new-clean-trial"
+            class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            + Nuevo ensayo limpio
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+        <div class="md:col-span-5">
+          <label for="trial-name-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+            Nombre del ensayo actual
+          </label>
+          <input
+            type="text"
+            id="trial-name-input"
+            placeholder="Ej. Ensayo 2 codornices - Dieta propia vs Solla"
+            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 outline-none focus:border-emerald-600"
+          />
+        </div>
+        <div class="md:col-span-4">
+          <label for="saved-trials-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+            Ensayos guardados
+          </label>
+          <select
+            id="saved-trials-select"
+            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 outline-none focus:border-emerald-600"
+          >
+            <option value="">-- Selecciona un ensayo guardado --</option>
+          </select>
+        </div>
+        <div class="md:col-span-3 flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            id="btn-save-trial-snapshot"
+            class="flex-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer"
+          >
+            Guardar copia
+          </button>
+          <button
+            type="button"
+            id="btn-load-trial-snapshot"
+            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer"
+          >
+            Cargar
+          </button>
+          <button
+            type="button"
+            id="btn-delete-trial-snapshot"
+            class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition cursor-pointer"
+          >
+            Eliminar
+          </button>
+        </div>
+      </div>
+
+      <div id="saved-trials-list" class="flex flex-wrap gap-2 pt-1"></div>
+    </section>
+
+    <!-- =====================================================================
+         PASO 1: FÓRMULA DE 10 KG (DIETA PROPIA), ALIMENTO SOLLA Y DISEÑO 5+5
+         ===================================================================== -->
+    <section id="step-section-1" aria-labelledby="feeds-heading" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Paso 1</span>
+          <h2 id="feeds-heading" class="text-xl font-bold text-slate-900">
+            Fórmula de 10 kg (Dieta Propia), Alimento Solla y Orden del Ensayo
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Aquí ves la mezcla completa de 10.000 g (100%) de tu dieta propia, puedes editar ingredientes y elegir qué alimento va en Días 1–5 y cuál en Días 6–10.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <div>
+            <label for="order-select" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Orden de los 5+5 días</label>
+            <select
+              id="order-select"
+              class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 outline-none focus:border-emerald-600"
+            >
+              <option value="AB">Días 1–5: Dieta propia → Días 6–10: Alimento Solla</option>
+              <option value="BA">Días 1–5: Alimento Solla → Días 6–10: Dieta propia</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="stage-select" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Etapa de referencia</label>
+            <select
+              id="stage-select"
+              class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 outline-none focus:border-emerald-600"
+            >
+              <option value="postura">Postura</option>
+              <option value="inicio">Inicio / Crecimiento</option>
+            </select>
+          </div>
+
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 self-end">
+            <button
+              type="button"
+              id="tab-feed-A"
+              class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer step-pill-active"
+            >
+              🌾 Alimento A (Dieta propia)
+            </button>
+            <button
+              type="button"
+              id="tab-feed-B"
+              class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-700 hover:text-slate-900"
+            >
+              🌿 Alimento B (Alimento Solla)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumen claro de ambos alimentos -->
+      <div id="feeds-side-by-side" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+
+      <!-- Editor del alimento seleccionado (fórmula de 10 kg o perfil directo) -->
+      <div id="active-feed-editor" class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5 space-y-4"></div>
+
+      <!-- Rangos nutricionales de referencia compactos y editables -->
+      <details class="rounded-2xl border border-slate-200 bg-slate-50/40 p-4">
+        <summary class="text-xs sm:text-sm font-bold text-slate-800 cursor-pointer select-none flex items-center justify-between">
+          <span>Rangos nutricionales de referencia (Proteína, Energía, Calcio, Fósforo, Fibra — clic para abrir o editar)</span>
+          <span class="text-xs font-semibold text-emerald-700">Ver / Editar</span>
+        </summary>
+        <div class="mt-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-slate-600">Etapa activa: <strong id="req-stage-label">Postura</strong></span>
+            <button
+              type="button"
+              id="btn-restore-stage-req"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 transition cursor-pointer"
+            >
+              Restaurar rangos de la etapa
+            </button>
+          </div>
+          <div id="requirements-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- =====================================================================
+         PASO 2: REGISTRO DIARIO (DÍAS 1–5 Y DÍAS 6–10) CON SERVIDO, SOBRANTE,
+         CONSUMO, HECES FRESCAS Y HECES SECAS
+         ===================================================================== -->
+    <section id="step-section-2" aria-labelledby="daily-log-heading" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Paso 2</span>
+          <h2 id="daily-log-heading" class="text-xl font-bold text-slate-900">
+            Registro Diario para 2 Codornices (Días 1–5 y Días 6–10)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Anota <strong>Servido (g)</strong> y <strong>Sobrante (g)</strong> (el <strong>Consumo</strong> se calcula como <em>Servido − Sobrante</em>, o puedes ajustarlo), además de <strong>Heces frescas (g)</strong> y <strong>Heces secas (g)</strong>.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            id="btn-recalc-consumption"
+            class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-semibold transition cursor-pointer"
+          >
+            🧮 Recalcular Consumo = Servido − Sobrante
+          </button>
+          <button
+            type="button"
+            id="btn-clear-daily-logs"
+            class="px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold transition cursor-pointer"
+          >
+            Limpiar registros diarios
+          </button>
+        </div>
+      </div>
+
+      <!-- Totales rápidos por bloque de 5 días para verificar contra tus tablas -->
+      <div id="block-totals-strip" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+      <!-- Tabla diaria completa y clara -->
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+          <thead class="bg-slate-50 text-slate-700 font-bold">
+            <tr>
+              <th scope="col" class="py-3 px-2.5 min-w-[95px]">Día / Bloque</th>
+              <th scope="col" class="py-3 px-2.5 min-w-[120px]">Alimento</th>
+              <th scope="col" class="py-3 px-2.5 min-w-[85px]">Servido (g)</th>
+              <th scope="col" class="py-3 px-2.5 min-w-[90px]">Sobrante (g)</th>
+              <th scope="col" class="py-3 px-2.5 min-w-[95px]">Consumo (g)</th>
+              <th scope="col" class="py-3 px-2.5 min-w-[100px]">Heces frescas (g)</th>
+              <th scope="col" class="py-3 px-2.5 min-w-[95px]">Heces secas (g)</th>
+              <th scope="col" class="py-3 px-2.5 min-w-[85px]">Digest. día %</th>
+              <th scope="col" class="py-3 px-2.5 min-w-[80px]">Comp. (1–5)</th>
+              <th scope="col" class="py-3 px-2.5 min-w-[180px]">Observaciones</th>
+            </tr>
+          </thead>
+          <tbody id="daily-log-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         PASO 3: PORCENTAJE DE DIGESTIBILIDAD, COMPARATIVA Y ESQUEMAS / GRÁFICAS
+         ===================================================================== -->
+    <section id="step-section-3" aria-labelledby="digestibility-heading" class="space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Paso 3</span>
+            <h2 id="digestibility-heading" class="text-xl font-bold text-slate-900">
+              Porcentaje de Digestibilidad Aparente y Comparativa (5 Días vs. 5 Días)
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Fórmula sencilla: <strong>Digestibilidad aparente (%) = [(Consumo de alimento − Heces secas) ÷ Consumo de alimento] × 100</strong>.
+            </p>
+          </div>
+
+          <!-- Opción opcional de materia seca (%) del alimento -->
+          <div class="flex items-center gap-3 flex-wrap bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2">
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
+              <input type="checkbox" id="use-dm-toggle" class="rounded border-slate-300 text-emerald-600" />
+              <span>Ajustar por % de Materia Seca (MS) del alimento</span>
+            </label>
+            <div id="dm-inputs-group" class="hidden items-center gap-2 text-xs">
+              <span>MS A (%):</span>
+              <input type="number" step="0.5" min="50" max="100" id="dm-feed-A" class="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1 font-bold" />
+              <span>MS B (%):</span>
+              <input type="number" step="0.5" min="50" max="100" id="dm-feed-B" class="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1 font-bold" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjetas destacadas de Digestibilidad Aparente y Heces (Dieta propia vs Alimento Solla) -->
+        <div id="digestibility-cards-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+
+        <!-- Explicación paso a paso de los cálculos -->
+        <div id="digestibility-formula-breakdown" class="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-xs sm:text-sm text-slate-700 space-y-1.5"></div>
+      </div>
+
+      <!-- Esquemas / Gráficas comparativas -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-5">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Esquemas y Gráficas Comparativas</h3>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Visualización directa de digestibilidad aparente (%), consumo y heces frescas/secas, evolución diaria (Días 1–10) y fórmula de 10 kg.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Gráfica 1: % Digestibilidad aparente -->
+          <div class="rounded-2xl border border-slate-200 p-4">
+            <h4 class="text-sm font-bold text-slate-900 mb-1">1. Digestibilidad Aparente (%) — Dieta Propia vs. Alimento Solla</h4>
+            <p class="text-xs text-slate-500 mb-3">Porcentaje del alimento consumido que fue retenido/digerido en los 5 días</p>
+            <div id="chart-digestibility-wrap" class="relative h-60 w-full">
+              <canvas id="chart-digestibility-canvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Gráfica 2: Consumo total (g), Heces frescas (g) y Heces secas (g) en 5 días -->
+          <div class="rounded-2xl border border-slate-200 p-4">
+            <h4 class="text-sm font-bold text-slate-900 mb-1">2. Consumo Total, Heces Frescas y Heces Secas (5 Días / 2 Aves)</h4>
+            <p class="text-xs text-slate-500 mb-3">Comparación en gramos acumulados durante cada bloque de 5 días</p>
+            <div id="chart-totals-wrap" class="relative h-60 w-full">
+              <canvas id="chart-totals-canvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Gráfica 3: Evolución diaria (Días 1–10) con divisor en Día 5 -->
+          <div class="rounded-2xl border border-slate-200 p-4">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div>
+                <h4 class="text-sm font-bold text-slate-900">3. Evolución Diaria (Días 1–5 vs. Días 6–10)</h4>
+                <p class="text-xs text-slate-500">Línea roja punteada marca el cambio de alimento entre Día 5 y Día 6</p>
+              </div>
+              <select id="daily-chart-metric" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 outline-none">
+                <option value="intakeGrams">Consumo (g)</option>
+                <option value="freshFeces">Heces frescas (g)</option>
+                <option value="dryFeces">Heces secas (g)</option>
+                <option value="digestibilityPct">Digestibilidad día (%)</option>
+              </select>
+            </div>
+            <div id="chart-daily-wrap" class="relative h-60 w-full">
+              <canvas id="chart-daily-canvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Gráfica 4: Esquema / Composición % de la fórmula de 10 kg -->
+          <div class="rounded-2xl border border-slate-200 p-4">
+            <h4 class="text-sm font-bold text-slate-900 mb-1">4. Esquema de Inclusión (%) — Fórmula de 10 kg (Dieta Propia)</h4>
+            <p class="text-xs text-slate-500 mb-3">Distribución porcentual de cada ingrediente sobre el total de la mezcla</p>
+            <div id="chart-formula-wrap" class="relative h-60 w-full">
+              <canvas id="chart-formula-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla resumen comparativa final -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-3">
+        <h3 class="text-base font-bold text-slate-900">Resumen Comparativo Final (5 Días Dieta Propia vs. 5 Días Alimento Solla)</h3>
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="min-w-full divide-y divide-slate-200 text-left text-xs sm:text-sm">
+            <thead class="bg-slate-50 text-slate-600 font-semibold">
+              <tr>
+                <th scope="col" class="py-3 px-3.5">Indicador (2 codornices · 5 días)</th>
+                <th scope="col" class="py-3 px-3.5">Dieta propia (5 días)</th>
+                <th scope="col" class="py-3 px-3.5">Alimento Solla (5 días)</th>
+                <th scope="col" class="py-3 px-3.5">Diferencia (Solla − Propia)</th>
+              </tr>
+            </thead>
+            <tbody id="summary-comparison-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+        <div id="auto-interpretation-box" class="space-y-2 text-xs sm:text-sm text-slate-700 pt-2"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Ensayo 5+5 días, digestibilidad aparente y balance nutricional para 2 codornices.</span>
+      <span>Guardado automático en <code>localStorage</code> + exportación JSON / CSV.</span>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * ============================================================================
+     * ENSAYO COMPARATIVO 5+5 DÍAS, DIGESTIBILIDAD Y BALANCE (2 CODORNICES)
+     * Precarga los datos exactos del usuario:
+     * - Fórmula de 10 kg (Dieta propia: 10.000 g / 100%)
+     * - 5 días Dieta propia (Días 1-5): servido, sobrante, consumo, heces frescas y secas
+     * - 5 días Alimento Solla (Días 6-10): servido, sobrante, consumo, heces frescas y secas
+     * Calcula digestibilidad aparente (%) y genera gráficas comparativas.
+     * ============================================================================
+     */
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'quail_5x5_digestibility_trial_v1';
+      const VAULT_STORAGE_KEY = 'quail_5x5_digestibility_vault_v1';
+
+      const DEFAULT_REQUIREMENTS = {
+        postura: {
+          label: 'Postura',
+          protein: { min: 20.0, max: 23.5, unit: '%', name: 'Proteína Cruda' },
+          energy: { min: 2700, max: 2900, unit: 'kcal/kg', name: 'Energía Metab.' },
+          calcium: { min: 2.50, max: 3.20, unit: '%', name: 'Calcio' },
+          phosphorus: { min: 0.40, max: 0.55, unit: '%', name: 'Fósforo Disp.' },
+          fiber: { min: 2.5, max: 5.5, unit: '%', name: 'Fibra Cruda' }
+        },
+        inicio: {
+          label: 'Inicio / Crecimiento',
+          protein: { min: 24.0, max: 28.0, unit: '%', name: 'Proteína Cruda' },
+          energy: { min: 2850, max: 3050, unit: 'kcal/kg', name: 'Energía Metab.' },
+          calcium: { min: 0.80, max: 1.20, unit: '%', name: 'Calcio' },
+          phosphorus: { min: 0.45, max: 0.65, unit: '%', name: 'Fósforo Disp.' },
+          fiber: { min: 2.0, max: 4.5, unit: '%', name: 'Fibra Cruda' }
+        }
+      };
+
+      function cloneDeep(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function safeNum(val, fallback = 0) {
+        const n = parseFloat(val);
+        return Number.isFinite(n) ? n : fallback;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatTimeNow() {
+        return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      }
+
+      function formatDateTimeNow() {
+        return new Date().toLocaleString([], {
+          year: 'numeric',
+          month: 'short',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const styles = {
+          success: 'bg-emerald-900 text-white border-emerald-700',
+          warning: 'bg-amber-900 text-white border-amber-700',
+          info: 'bg-slate-900 text-white border-slate-700'
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto border rounded-xl px-4 py-3 text-xs sm:text-sm font-medium shadow-lg transition-all ${styles[type] || styles.info}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(8px)';
+          setTimeout(() => toast.remove(), 220);
+        }, 2800);
+      }
+
+      function requestConfirmation(message, onConfirm) {
+        const container = document.getElementById('toast-container');
+        if (!container) {
+          if (typeof onConfirm === 'function') onConfirm();
+          return;
+        }
+        const existing = document.getElementById('confirm-dialog-card');
+        if (existing) existing.remove();
+
+        const card = document.createElement('div');
+        card.id = 'confirm-dialog-card';
+        card.className = 'pointer-events-auto bg-slate-900 text-white border border-slate-700 rounded-2xl p-4 shadow-xl space-y-3';
+        card.innerHTML = `
+          <p class="text-xs sm:text-sm font-medium leading-snug">${escapeHtml(message)}</p>
+          <div class="flex items-center justify-end gap-2">
+            <button type="button" id="confirm-cancel-btn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold cursor-pointer">
+              Cancelar
+            </button>
+            <button type="button" id="confirm-accept-btn" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">
+              Confirmar
+            </button>
+          </div>
+        `;
+        container.prepend(card);
+
+        card.querySelector('#confirm-cancel-btn')?.addEventListener('click', () => card.remove());
+        card.querySelector('#confirm-accept-btn')?.addEventListener('click', () => {
+          card.remove();
+          if (typeof onConfirm === 'function') onConfirm();
+        });
+      }
+
+      // Fórmula exacta de 10 kg (10.000 g) enviada por el usuario para Dieta propia
+      function createDietaPropiaFeed() {
+        return {
+          code: 'A',
+          name: 'Dieta propia (Fórmula 10 kg)',
+          mode: 'ingredients',
+          dmPercent: 100,
+          dailyGramsTwoBirds: 42.22,
+          ingredients: [
+            { name: 'Maíz amarillo molido', grams: 4600, protein: 8.5, energy: 3350, calcium: 0.02, phosphorus: 0.08, fiber: 2.2, pricePerKg: 1.8 },
+            { name: 'Torta de soya 46 %', grams: 4925, protein: 46.0, energy: 2450, calcium: 0.25, phosphorus: 0.28, fiber: 3.8, pricePerKg: 3.4 },
+            { name: 'Aceite de palma', grams: 200, protein: 0.0, energy: 8600, calcium: 0.0, phosphorus: 0.0, fiber: 0.0, pricePerKg: 5.0 },
+            { name: 'Carbonato de calcio', grams: 120, protein: 0.0, energy: 0, calcium: 38.0, phosphorus: 0.0, fiber: 0.0, pricePerKg: 1.2 },
+            { name: 'Fosfato dicálcico', grams: 80, protein: 0.0, energy: 0, calcium: 23.0, phosphorus: 18.0, fiber: 0.0, pricePerKg: 4.2 },
+            { name: 'Premezcla vitamínico-mineral', grams: 30, protein: 0.0, energy: 0, calcium: 14.0, phosphorus: 8.5, fiber: 0.0, pricePerKg: 9.5 },
+            { name: 'Sal', grams: 35, protein: 0.0, energy: 0, calcium: 0.0, phosphorus: 0.0, fiber: 0.0, pricePerKg: 0.8 },
+            { name: 'DL-metionina', grams: 10, protein: 58.0, energy: 3600, calcium: 0.0, phosphorus: 0.0, fiber: 0.0, pricePerKg: 12.0 }
+          ],
+          directProfile: {
+            protein: 26.6,
+            energy: 2920,
+            calcium: 1.80,
+            phosphorus: 0.35,
+            fiber: 2.9,
+            pricePerKg: 2.65
+          }
+        };
+      }
+
+      function createAlimentoSollaFeed() {
+        return {
+          code: 'B',
+          name: 'Alimento Solla',
+          mode: 'direct',
+          dmPercent: 100,
+          dailyGramsTwoBirds: 41.92,
+          ingredients: [
+            { name: 'Alimento comercial Solla', grams: 1000, protein: 22.0, energy: 2850, calcium: 2.80, phosphorus: 0.50, fiber: 3.5, pricePerKg: 2.5 }
+          ],
+          directProfile: {
+            protein: 22.0,
+            energy: 2850,
+            calcium: 2.80,
+            phosphorus: 0.50,
+            fiber: 3.5,
+            pricePerKg: 2.50
+          }
+        };
+      }
+
+      // Registros diarios exactos de la imagen del usuario (2 codornices)
+      function createUserDailyLogs(order = 'AB', mode = 'user_data') {
+        const userRows = [
+          // Días 1-5: Dieta propia (2 codornices)
+          { day: 1, served: 60.0, leftover: 18.5, intake: 41.5, freshFeces: 47.1, dryFeces: 11.3, behaviorScore: 4.5, notes: 'Servido 60 g, sobrante 18,5 g' },
+          { day: 2, served: 60.0, leftover: 16.8, intake: 43.2, freshFeces: 42.4, dryFeces: 10.6, behaviorScore: 4.6, notes: 'Servido 60 g, sobrante 16,8 g' },
+          { day: 3, served: 60.0, leftover: 18.0, intake: 42.0, freshFeces: 40.0, dryFeces: 9.8, behaviorScore: 4.5, notes: 'Servido 60 g, sobrante 18,0 g' },
+          { day: 4, served: 60.0, leftover: 19.2, intake: 40.8, freshFeces: 45.4, dryFeces: 10.9, behaviorScore: 4.4, notes: 'Servido 60 g, sobrante 19,2 g' },
+          { day: 5, served: 60.0, leftover: 16.4, intake: 43.6, freshFeces: 40.4, dryFeces: 10.1, behaviorScore: 4.6, notes: 'Servido 60 g, sobrante 16,4 g' },
+          // Días 6-10: Alimento Solla (2 codornices)
+          { day: 6, served: 60.0, leftover: 17.4, intake: 42.6, freshFeces: 49.2, dryFeces: 11.8, behaviorScore: 4.3, notes: 'Día 1 Alimento Solla · Servido 60 g, sobrante 17,4 g' },
+          { day: 7, served: 60.0, leftover: 19.1, intake: 40.9, freshFeces: 43.6, dryFeces: 10.9, behaviorScore: 4.2, notes: 'Día 2 Alimento Solla · Servido 60 g, sobrante 19,1 g' },
+          { day: 8, served: 60.0, leftover: 18.2, intake: 41.8, freshFeces: 42.4, dryFeces: 10.4, behaviorScore: 4.4, notes: 'Día 3 Alimento Solla · Servido 60 g, sobrante 18,2 g' },
+          { day: 9, served: 60.0, leftover: 16.9, intake: 43.1, freshFeces: 48.3, dryFeces: 11.6, behaviorScore: 4.3, notes: 'Día 4 Alimento Solla · Servido 60 g, sobrante 16,9 g' },
+          { day: 10, served: 60.0, leftover: 18.8, intake: 41.2, freshFeces: 40.8, dryFeces: 10.2, behaviorScore: 4.4, notes: 'Día 5 Alimento Solla · Servido 60 g, sobrante 18,8 g' }
+        ];
+
+        return Array.from({ length: 10 }, (_, idx) => {
+          const day = idx + 1;
+          const period = day <= 5 ? 1 : 2;
+          const assignedFeed = period === 1 ? order[0] : order[1];
+          const u = userRows[idx];
+
+          if (mode === 'user_data') {
+            return {
+              day,
+              period,
+              assignedFeed,
+              served: u.served,
+              leftover: u.leftover,
+              intakeGrams: u.intake,
+              freshFeces: u.freshFeces,
+              dryFeces: u.dryFeces,
+              behaviorScore: u.behaviorScore,
+              notes: u.notes
+            };
+          }
+
+          return {
+            day,
+            period,
+            assignedFeed,
+            served: 60,
+            leftover: 0,
+            intakeGrams: 0,
+            freshFeces: 0,
+            dryFeces: 0,
+            behaviorScore: 4.0,
+            notes: ''
+          };
+        });
+      }
+
+      function createInitialState(mode = 'user_data') {
+        const order = 'AB';
+        return {
+          trialName: mode === 'user_data' ? 'Ensayo 2 codornices: Dieta propia vs. Solla' : 'Nuevo ensayo 5+5 días',
+          activeStepView: 'all',
+          activeFeedTab: 'A',
+          order,
+          stage: 'postura',
+          useDmAdjustment: false,
+          requirements: cloneDeep(DEFAULT_REQUIREMENTS),
+          feeds: {
+            A: createDietaPropiaFeed(),
+            B: createAlimentoSollaFeed()
+          },
+          dailyLogs: createUserDailyLogs(order, mode)
+        };
+      }
+
+      let state = loadState();
+      let savedTrials = loadSavedTrialsVault();
+      let lastSavedLabel = formatTimeNow();
+      let chartInstances = {};
+
+      function updateSaveStatusUI(customText = null) {
+        const el = document.getElementById('save-status-text');
+        if (!el) return;
+        el.textContent = customText || `Guardado automáticamente · ${lastSavedLabel}`;
+      }
+
+      function normalizeState(parsed, fallback) {
+        const order = parsed.order === 'BA' ? 'BA' : 'AB';
+        const logs = Array.isArray(parsed.dailyLogs) && parsed.dailyLogs.length === 10
+          ? parsed.dailyLogs.map((row, idx) => {
+              const served = Math.max(0, safeNum(row.served, 60));
+              const leftover = Math.max(0, safeNum(row.leftover, 0));
+              const intakeGrams = row.intakeGrams !== undefined
+                ? Math.max(0, safeNum(row.intakeGrams, Math.max(0, served - leftover)))
+                : Math.max(0, served - leftover);
+              return {
+                day: idx + 1,
+                period: idx < 5 ? 1 : 2,
+                assignedFeed: idx < 5 ? order[0] : order[1],
+                served,
+                leftover,
+                intakeGrams,
+                freshFeces: Math.max(0, safeNum(row.freshFeces, 0)),
+                dryFeces: Math.max(0, safeNum(row.dryFeces, 0)),
+                behaviorScore: Math.min(5, Math.max(1, safeNum(row.behaviorScore, 4))),
+                notes: row.notes || ''
+              };
+            })
+          : createUserDailyLogs(order, 'user_data');
+
+        const feedA = Object.assign(createDietaPropiaFeed(), parsed.feeds?.A || {});
+        const feedB = Object.assign(createAlimentoSollaFeed(), parsed.feeds?.B || {});
+
+        return {
+          trialName: typeof parsed.trialName === 'string' && parsed.trialName.trim()
+            ? parsed.trialName.trim()
+            : fallback.trialName,
+          activeStepView: ['all', '1', '2', '3'].includes(parsed.activeStepView) ? parsed.activeStepView : 'all',
+          activeFeedTab: parsed.activeFeedTab === 'B' ? 'B' : 'A',
+          order,
+          stage: DEFAULT_REQUIREMENTS[parsed.stage] ? parsed.stage : fallback.stage,
+          useDmAdjustment: Boolean(parsed.useDmAdjustment),
+          requirements: parsed.requirements || cloneDeep(DEFAULT_REQUIREMENTS),
+          feeds: { A: feedA, B: feedB },
+          dailyLogs: logs
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const fallback = createInitialState('user_data');
+          if (!raw) return fallback;
+          return normalizeState(JSON.parse(raw), fallback);
+        } catch (err) {
+          console.error('Error al cargar estado:', err);
+          return createInitialState('user_data');
+        }
+      }
+
+      function loadSavedTrialsVault() {
+        try {
+          const raw = localStorage.getItem(VAULT_STORAGE_KEY);
+          if (!raw) return [];
+          const list = JSON.parse(raw);
+          return Array.isArray(list) ? list : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function persistVault() {
+        try {
+          localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(savedTrials));
+        } catch (err) {
+          console.error('Error al guardar bóveda:', err);
+        }
+      }
+
+      function saveState(manual = false) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          lastSavedLabel = formatTimeNow();
+          updateSaveStatusUI(manual ? `Guardado manual · ${lastSavedLabel}` : `Guardado automáticamente · ${lastSavedLabel}`);
+          if (manual) {
+            showToast(`Datos guardados en este navegador (${lastSavedLabel}).`, 'success');
+          }
+        } catch (err) {
+          console.error('Error al guardar en localStorage:', err);
+          showToast('No se pudo guardar en localStorage.', 'warning');
+        }
+      }
+
+      // Evalúa fórmula / perfil nutricional de un alimento
+      function evaluateFeed(feed) {
+        if (feed.mode === 'direct') {
+          const grams = Math.max(0, safeNum(feed.dailyGramsTwoBirds, 42));
+          const dp = feed.directProfile || {};
+          return {
+            totalWeight: grams,
+            protein: safeNum(dp.protein, 0),
+            energy: safeNum(dp.energy, 0),
+            calcium: safeNum(dp.calcium, 0),
+            phosphorus: safeNum(dp.phosphorus, 0),
+            fiber: safeNum(dp.fiber, 0),
+            pricePerKg: safeNum(dp.pricePerKg, 0)
+          };
+        }
+
+        const list = Array.isArray(feed.ingredients) ? feed.ingredients : [];
+        const totalWeight = list.reduce((s, ing) => s + Math.max(0, safeNum(ing.grams, 0)), 0);
+
+        let wProtein = 0;
+        let wEnergy = 0;
+        let wCalcium = 0;
+        let wPhosphorus = 0;
+        let wFiber = 0;
+        let weightedCost = 0;
+
+        list.forEach((ing) => {
+          const g = Math.max(0, safeNum(ing.grams, 0));
+          const frac = totalWeight > 0 ? g / totalWeight : 0;
+          wProtein += frac * safeNum(ing.protein, 0);
+          wEnergy += frac * safeNum(ing.energy, 0);
+          wCalcium += frac * safeNum(ing.calcium, 0);
+          wPhosphorus += frac * safeNum(ing.phosphorus, 0);
+          wFiber += frac * safeNum(ing.fiber, 0);
+          weightedCost += (g / 1000) * safeNum(ing.pricePerKg, 0);
+        });
+
+        return {
+          totalWeight,
+          protein: totalWeight > 0 ? wProtein : 0,
+          energy: totalWeight > 0 ? wEnergy : 0,
+          calcium: totalWeight > 0 ? wCalcium : 0,
+          phosphorus: totalWeight > 0 ? wPhosphorus : 0,
+          fiber: totalWeight > 0 ? wFiber : 0,
+          pricePerKg: totalWeight > 0 ? (weightedCost / totalWeight) * 1000 : 0
+        };
+      }
+
+      // Calcula digestibilidad aparente (%) para un consumo (g) y heces secas (g)
+      function calcDigestibilityPct(intakeGrams, dryFecesGrams, dmPercent = 100) {
+        const dmFactor = state.useDmAdjustment ? Math.max(0.1, safeNum(dmPercent, 100) / 100) : 1;
+        const effectiveIntake = Math.max(0, safeNum(intakeGrams, 0)) * dmFactor;
+        const dryFeces = Math.max(0, safeNum(dryFecesGrams, 0));
+        if (effectiveIntake <= 0) return 0;
+        const pct = ((effectiveIntake - dryFeces) / effectiveIntake) * 100;
+        return Number.isFinite(pct) ? pct : 0;
+      }
+
+      // Calcula estadísticas de 5 días para el alimento indicado ('A' o 'B')
+      function computeFeedPeriodStats(feedCode) {
+        const rows = state.dailyLogs.filter((r) => r.assignedFeed === feedCode);
+        const count = rows.length || 1;
+        const feed = state.feeds[feedCode];
+        const nutrition = evaluateFeed(feed);
+
+        const totalServed = rows.reduce((s, r) => s + safeNum(r.served, 0), 0);
+        const totalLeftover = rows.reduce((s, r) => s + safeNum(r.leftover, 0), 0);
+        const totalIntake = rows.reduce((s, r) => s + safeNum(r.intakeGrams, 0), 0);
+        const avgIntake = totalIntake / count;
+
+        const totalFreshFeces = rows.reduce((s, r) => s + safeNum(r.freshFeces, 0), 0);
+        const totalDryFeces = rows.reduce((s, r) => s + safeNum(r.dryFeces, 0), 0);
+        const avgFreshFeces = totalFreshFeces / count;
+        const avgDryFeces = totalDryFeces / count;
+
+        const avgBehavior = rows.reduce((s, r) => s + safeNum(r.behaviorScore, 0), 0) / count;
+
+        // Digestibilidad aparente acumulada del bloque de 5 días
+        const digestibilityPct = calcDigestibilityPct(totalIntake, totalDryFeces, feed.dmPercent);
+
+        // Materia seca fecal (%) y humedad fecal (%)
+        const fecalDmPct = totalFreshFeces > 0 ? (totalDryFeces / totalFreshFeces) * 100 : 0;
+        const fecalMoisturePct = totalFreshFeces > 0 ? 100 - fecalDmPct : 0;
+
+        return {
+          code: feedCode,
+          name: feed.name,
+          daysCount: rows.length,
+          totalServed,
+          totalLeftover,
+          totalIntake,
+          avgIntake,
+          totalFreshFeces,
+          totalDryFeces,
+          avgFreshFeces,
+          avgDryFeces,
+          avgBehavior,
+          digestibilityPct,
+          fecalDmPct,
+          fecalMoisturePct,
+          nutrition
+        };
+      }
+
+      function applyStepVisibility() {
+        const view = state.activeStepView;
+        const s1 = document.getElementById('step-section-1');
+        const s2 = document.getElementById('step-section-2');
+        const s3 = document.getElementById('step-section-3');
+
+        if (s1) s1.classList.toggle('hidden', !(view === 'all' || view === '1'));
+        if (s2) s2.classList.toggle('hidden', !(view === 'all' || view === '2'));
+        if (s3) s3.classList.toggle('hidden', !(view === 'all' || view === '3'));
+
+        document.querySelectorAll('.step-nav-btn').forEach((btn) => {
+          const v = btn.getAttribute('data-step-view');
+          btn.className = `step-nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer ${
+            v === view ? 'step-pill-active' : 'border-slate-200 text-slate-700 hover:bg-slate-100'
+          }`;
+        });
+      }
+
+      function renderTrialsVault() {
+        const nameInput = document.getElementById('trial-name-input');
+        const selectEl = document.getElementById('saved-trials-select');
+        const chipsEl = document.getElementById('saved-trials-list');
+
+        if (nameInput && document.activeElement !== nameInput) {
+          nameInput.value = state.trialName || '';
+        }
+
+        if (selectEl) {
+          const cur = selectEl.value;
+          selectEl.innerHTML = `<option value="">-- Ensayos guardados (${savedTrials.length}) --</option>` +
+            savedTrials.map((t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)} (${escapeHtml(t.savedAt)})</option>`).join('');
+          if (cur && savedTrials.some((t) => t.id === cur)) selectEl.value = cur;
+        }
+
+        if (chipsEl) {
+          if (savedTrials.length === 0) {
+            chipsEl.innerHTML = `<span class="text-xs text-slate-400">Tu ensayo actual se guarda automáticamente. Usa "Guardar copia" si quieres archivar una versión con nombre.</span>`;
+          } else {
+            chipsEl.innerHTML = savedTrials.map((t) => `
+              <button type="button" data-quick-load="${escapeHtml(t.id)}"
+                class="quick-load-chip px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:border-emerald-300 border border-slate-200 text-xs font-semibold text-slate-800 transition cursor-pointer">
+                📁 ${escapeHtml(t.name)} <span class="text-[10px] text-slate-500 font-normal">· ${escapeHtml(t.savedAt)}</span>
+              </button>
+            `).join('');
+
+            chipsEl.querySelectorAll('.quick-load-chip').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-quick-load');
+                loadTrialById(id);
+              });
+            });
+          }
+        }
+      }
+
+      function saveTrialSnapshot() {
+        const nameInput = document.getElementById('trial-name-input');
+        const name = (nameInput ? nameInput.value : state.trialName || '').trim() || `Ensayo ${savedTrials.length + 1}`;
+        state.trialName = name;
+        savedTrials.unshift({
+          id: `trial_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          name,
+          savedAt: formatDateTimeNow(),
+          data: cloneDeep(state)
+        });
+        persistVault();
+        saveState(false);
+        renderTrialsVault();
+        showToast(`Copia "${name}" guardada.`, 'success');
+      }
+
+      function loadTrialById(id) {
+        if (!id) {
+          showToast('Selecciona un ensayo guardado.', 'warning');
+          return;
+        }
+        const entry = savedTrials.find((t) => t.id === id);
+        if (!entry?.data) return;
+        state = normalizeState(entry.data, createInitialState('blank'));
+        saveState(false);
+        renderAll();
+        showToast(`Ensayo "${entry.name}" cargado.`, 'success');
+      }
+
+      function deleteTrialById(id) {
+        if (!id) {
+          showToast('Selecciona un ensayo guardado para eliminar.', 'warning');
+          return;
+        }
+        const entry = savedTrials.find((t) => t.id === id);
+        if (!entry) return;
+        requestConfirmation(`¿Eliminar el ensayo guardado "${entry.name}"?`, () => {
+          savedTrials = savedTrials.filter((t) => t.id !== id);
+          persistVault();
+          renderTrialsVault();
+          showToast(`Ensayo "${entry.name}" eliminado.`, 'info');
+        });
+      }
+
+      function renderFeedsSection() {
+        const orderSel = document.getElementById('order-select');
+        const stageSel = document.getElementById('stage-select');
+        const tabA = document.getElementById('tab-feed-A');
+        const tabB = document.getElementById('tab-feed-B');
+        const sideBySide = document.getElementById('feeds-side-by-side');
+        const editor = document.getElementById('active-feed-editor');
+
+        if (orderSel) orderSel.value = state.order;
+        if (stageSel) stageSel.value = state.stage;
+
+        if (tabA && tabB) {
+          tabA.className = `px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer ${state.activeFeedTab === 'A' ? 'step-pill-active' : 'text-slate-700 hover:text-slate-900'}`;
+          tabB.className = `px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer ${state.activeFeedTab === 'B' ? 'step-pill-active' : 'text-slate-700 hover:text-slate-900'}`;
+        }
+
+        const evA = evaluateFeed(state.feeds.A);
+        const evB = evaluateFeed(state.feeds.B);
+        const statsA = computeFeedPeriodStats('A');
+        const statsB = computeFeedPeriodStats('B');
+
+        if (sideBySide) {
+          sideBySide.innerHTML = [
+            {
+              code: 'A',
+              feed: state.feeds.A,
+              ev: evA,
+              st: statsA,
+              cardCls: 'border-emerald-200 bg-emerald-50/40',
+              badgeCls: 'bg-emerald-100 text-emerald-900',
+              subNote: feedModeSubtext(state.feeds.A, evA)
+            },
+            {
+              code: 'B',
+              feed: state.feeds.B,
+              ev: evB,
+              st: statsB,
+              cardCls: 'border-amber-200 bg-amber-50/40',
+              badgeCls: 'bg-amber-100 text-amber-950',
+              subNote: feedModeSubtext(state.feeds.B, evB)
+            }
+          ].map(({ code, feed, st, cardCls, badgeCls, subNote }) => `
+            <div class="rounded-2xl border ${cardCls} p-4 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold ${badgeCls} mb-1">Alimento ${code}</span>
+                  <h3 class="text-base font-bold text-slate-900">${escapeHtml(feed.name)}</h3>
+                  <p class="text-xs text-slate-600">${subNote}</p>
+                </div>
+                <div class="text-right">
+                  <div class="text-base font-extrabold text-emerald-900">${st.digestibilityPct.toFixed(2)}%</div>
+                  <div class="text-[11px] text-slate-500">Digestibilidad (5d)</div>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="bg-white/90 rounded-xl p-2 border border-slate-200/70">
+                  <div class="text-[10px] text-slate-500 font-semibold">Consumo 5d</div>
+                  <div class="text-xs sm:text-sm font-bold text-slate-900">${st.totalIntake.toFixed(1)} g</div>
+                </div>
+                <div class="bg-white/90 rounded-xl p-2 border border-slate-200/70">
+                  <div class="text-[10px] text-slate-500 font-semibold">Heces frescas 5d</div>
+                  <div class="text-xs sm:text-sm font-bold text-slate-900">${st.totalFreshFeces.toFixed(1)} g</div>
+                </div>
+                <div class="bg-white/90 rounded-xl p-2 border border-slate-200/70">
+                  <div class="text-[10px] text-slate-500 font-semibold">Heces secas 5d</div>
+                  <div class="text-xs sm:text-sm font-bold text-slate-900">${st.totalDryFeces.toFixed(1)} g</div>
+                </div>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        if (!editor) return;
+        const activeCode = state.activeFeedTab;
+        const feed = state.feeds[activeCode];
+
+        if (feed.mode === 'direct') {
+          const dp = feed.directProfile;
+          editor.innerHTML = `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+              <div class="flex-1 flex flex-col sm:flex-row sm:items-center gap-2">
+                <label class="text-xs font-bold text-slate-700">Nombre Alimento ${activeCode}:</label>
+                <input type="text" id="active-feed-name" value="${escapeHtml(feed.name)}"
+                  class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-900 outline-none focus:border-emerald-600" />
+              </div>
+              <div class="inline-flex rounded-xl bg-white border border-slate-300 p-0.5 self-start">
+                <button type="button" data-mode="ingredients" class="feed-mode-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Fórmula por ingredientes</button>
+                <button type="button" data-mode="direct" class="feed-mode-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white cursor-pointer">Perfil directo</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Proteína (%)</label>
+                <input type="number" step="0.1" data-dp="protein" value="${dp.protein}" class="dp-field w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Energía (kcal/kg)</label>
+                <input type="number" step="10" data-dp="energy" value="${dp.energy}" class="dp-field w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Calcio (%)</label>
+                <input type="number" step="0.01" data-dp="calcium" value="${dp.calcium}" class="dp-field w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Fósforo disp (%)</label>
+                <input type="number" step="0.01" data-dp="phosphorus" value="${dp.phosphorus}" class="dp-field w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Fibra (%)</label>
+                <input type="number" step="0.1" data-dp="fiber" value="${dp.fiber}" class="dp-field w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Materia seca (%)</label>
+                <input type="number" step="0.5" min="50" max="100" id="feed-dm-input" value="${feed.dmPercent ?? 100}" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-semibold" />
+              </div>
+            </div>
+          `;
+        } else {
+          const totalG = feed.ingredients.reduce((s, i) => s + Math.max(0, safeNum(i.grams, 0)), 0);
+          editor.innerHTML = `
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+              <div class="flex-1 flex flex-col sm:flex-row sm:items-center gap-2">
+                <label class="text-xs font-bold text-slate-700">Nombre Alimento ${activeCode}:</label>
+                <input type="text" id="active-feed-name" value="${escapeHtml(feed.name)}"
+                  class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-900 outline-none focus:border-emerald-600" />
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-3 py-1 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-bold">
+                  Total fórmula: ${totalG.toLocaleString()} g (${(totalG / 1000).toFixed(2)} kg)
+                </span>
+                <div class="inline-flex rounded-xl bg-white border border-slate-300 p-0.5">
+                  <button type="button" data-mode="ingredients" class="feed-mode-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white cursor-pointer">Fórmula por ingredientes</button>
+                  <button type="button" data-mode="direct" class="feed-mode-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Perfil directo</button>
+                </div>
+                <button type="button" id="btn-add-feed-ing" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">+ Ingrediente</button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+                <thead class="bg-slate-50 text-slate-600 font-semibold">
+                  <tr>
+                    <th class="py-2.5 px-3 min-w-[190px]">Ingrediente</th>
+                    <th class="py-2.5 px-2.5 min-w-[105px]">Gramos (10 kg)</th>
+                    <th class="py-2.5 px-2.5 min-w-[75px]">% Fórmula</th>
+                    <th class="py-2.5 px-2.5 min-w-[75px]">PC %</th>
+                    <th class="py-2.5 px-2.5 min-w-[90px]">EM kcal/kg</th>
+                    <th class="py-2.5 px-2.5 min-w-[75px]">Ca %</th>
+                    <th class="py-2.5 px-2.5 min-w-[80px]">P disp %</th>
+                    <th class="py-2.5 px-2.5 min-w-[75px]">Fibra %</th>
+                    <th class="py-2.5 px-2 w-8 text-center"></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${feed.ingredients.map((ing, idx) => {
+                    const g = Math.max(0, safeNum(ing.grams, 0));
+                    const pct = totalG > 0 ? ((g / totalG) * 100).toFixed(1) : '0.0';
+                    return `
+                      <tr>
+                        <td class="py-2 px-3"><input type="text" data-idx="${idx}" data-f="name" value="${escapeHtml(ing.name)}" class="ing-txt w-full rounded-lg border border-slate-200 px-2 py-1 text-xs font-medium" /></td>
+                        <td class="py-2 px-2.5"><input type="number" step="1" min="0" data-idx="${idx}" data-f="grams" value="${ing.grams}" class="ing-n w-24 rounded-lg border border-emerald-300 bg-emerald-50/40 px-2 py-1 text-xs font-bold" /></td>
+                        <td class="py-2 px-2.5 font-bold text-slate-700">${pct}%</td>
+                        <td class="py-2 px-2.5"><input type="number" step="0.1" min="0" data-idx="${idx}" data-f="protein" value="${ing.protein}" class="ing-n w-16 rounded-lg border border-slate-200 px-2 py-1 text-xs" /></td>
+                        <td class="py-2 px-2.5"><input type="number" step="10" min="0" data-idx="${idx}" data-f="energy" value="${ing.energy}" class="ing-n w-20 rounded-lg border border-slate-200 px-2 py-1 text-xs" /></td>
+                        <td class="py-2 px-2.5"><input type="number" step="0.01" min="0" data-idx="${idx}" data-f="calcium" value="${ing.calcium}" class="ing-n w-16 rounded-lg border border-slate-200 px-2 py-1 text-xs" /></td>
+                        <td class="py-2 px-2.5"><input type="number" step="0.01" min="0" data-idx="${idx}" data-f="phosphorus" value="${ing.phosphorus}" class="ing-n w-16 rounded-lg border border-slate-200 px-2 py-1 text-xs" /></td>
+                        <td class="py-2 px-2.5"><input type="number" step="0.1" min="0" data-idx="${idx}" data-f="fiber" value="${ing.fiber}" class="ing-n w-16 rounded-lg border border-slate-200 px-2 py-1 text-xs" /></td>
+                        <td class="py-2 px-2 text-center"><button type="button" data-del="${idx}" class="del-ing text-slate-400 hover:text-rose-600 font-bold cursor-pointer">✕</button></td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        bindFeedEvents();
+      }
+
+      function feedModeSubtext(feed, ev) {
+        if (feed.mode === 'ingredients') {
+          return `Mezcla: ${ev.totalWeight.toLocaleString()} g · PC ${ev.protein.toFixed(1)}% · EM ${Math.round(ev.energy)} kcal/kg`;
+        }
+        return `Perfil directo · PC ${ev.protein.toFixed(1)}% · EM ${Math.round(ev.energy)} kcal/kg`;
+      }
+
+      function bindFeedEvents() {
+        const activeCode = state.activeFeedTab;
+        const feed = state.feeds[activeCode];
+
+        document.getElementById('active-feed-name')?.addEventListener('change', (e) => {
+          feed.name = e.target.value.trim() || `Alimento ${activeCode}`;
+          saveState();
+          renderAll();
+        });
+
+        document.getElementById('feed-dm-input')?.addEventListener('change', (e) => {
+          feed.dmPercent = Math.min(100, Math.max(10, safeNum(e.target.value, 100)));
+          saveState();
+          renderResultsAndCharts();
+        });
+
+        document.querySelectorAll('.feed-mode-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const newMode = e.currentTarget.getAttribute('data-mode');
+            if (newMode === 'direct' && feed.mode !== 'direct') {
+              const ev = evaluateFeed(feed);
+              feed.directProfile = {
+                protein: Number(ev.protein.toFixed(2)),
+                energy: Math.round(ev.energy),
+                calcium: Number(ev.calcium.toFixed(2)),
+                phosphorus: Number(ev.phosphorus.toFixed(2)),
+                fiber: Number(ev.fiber.toFixed(2)),
+                pricePerKg: Number(ev.pricePerKg.toFixed(2))
+              };
+            }
+            feed.mode = newMode;
+            saveState();
+            renderFeedsSection();
+            renderResultsAndCharts();
+          });
+        });
+
+        document.querySelectorAll('.dp-field').forEach((inp) => {
+          inp.addEventListener('change', (e) => {
+            const k = e.target.getAttribute('data-dp');
+            feed.directProfile[k] = Math.max(0, safeNum(e.target.value, 0));
+            saveState();
+            renderFeedsSection();
+            renderResultsAndCharts();
+          });
+        });
+
+        document.querySelectorAll('.ing-txt').forEach((inp) => {
+          inp.addEventListener('change', (e) => {
+            const idx = Number(e.target.getAttribute('data-idx'));
+            if (feed.ingredients[idx]) {
+              feed.ingredients[idx].name = e.target.value.trim() || 'Ingrediente';
+              saveState();
+              renderResultsAndCharts();
+            }
+          });
+        });
+
+        document.querySelectorAll('.ing-n').forEach((inp) => {
+          inp.addEventListener('change', (e) => {
+            const idx = Number(e.target.getAttribute('data-idx'));
+            const f = e.target.getAttribute('data-f');
+            if (feed.ingredients[idx] && f) {
+              feed.ingredients[idx][f] = Math.max(0, safeNum(e.target.value, 0));
+              saveState();
+              renderFeedsSection();
+              renderResultsAndCharts();
+            }
+          });
+        });
+
+        document.getElementById('btn-add-feed-ing')?.addEventListener('click', () => {
+          feed.ingredients.push({
+            name: 'Nuevo ingrediente',
+            grams: 100,
+            protein: 12,
+            energy: 2500,
+            calcium: 0.1,
+            phosphorus: 0.1,
+            fiber: 3.0,
+            pricePerKg: 2.0
+          });
+          saveState();
+          renderFeedsSection();
+          renderResultsAndCharts();
+        });
+
+        document.querySelectorAll('.del-ing').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const idx = Number(e.currentTarget.getAttribute('data-del'));
+            if (feed.ingredients.length <= 1) {
+              showToast('Debe quedar al menos 1 ingrediente.', 'warning');
+              return;
+            }
+            feed.ingredients.splice(idx, 1);
+            saveState();
+            renderFeedsSection();
+            renderResultsAndCharts();
+          });
+        });
+      }
+
+      function renderRequirements() {
+        const labelEl = document.getElementById('req-stage-label');
+        const gridEl = document.getElementById('requirements-grid');
+        if (!gridEl) return;
+        const req = state.requirements[state.stage] || DEFAULT_REQUIREMENTS.postura;
+        if (labelEl) labelEl.textContent = req.label;
+
+        const keys = ['protein', 'energy', 'calcium', 'phosphorus', 'fiber'];
+        gridEl.innerHTML = keys.map((k) => {
+          const item = req[k];
+          const step = k === 'energy' ? '10' : '0.05';
+          return `
+            <div class="rounded-xl border border-slate-200 bg-white p-3">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-bold text-slate-800">${escapeHtml(item.name)}</span>
+                <span class="text-[11px] font-semibold text-slate-500">${escapeHtml(item.unit)}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] text-slate-500 mb-0.5">Mín</label>
+                  <input type="number" step="${step}" data-req-k="${k}" data-bound="min" value="${item.min}"
+                    class="req-field w-full rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold" />
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-500 mb-0.5">Máx</label>
+                  <input type="number" step="${step}" data-req-k="${k}" data-bound="max" value="${item.max}"
+                    class="req-field w-full rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold" />
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        gridEl.querySelectorAll('.req-field').forEach((inp) => {
+          inp.addEventListener('change', (e) => {
+            const k = e.target.getAttribute('data-req-k');
+            const bound = e.target.getAttribute('data-bound');
+            state.requirements[state.stage][k][bound] = safeNum(e.target.value, 0);
+            saveState();
+            renderResultsAndCharts();
+          });
+        });
+      }
+
+      // Renderiza totales de cada bloque de 5 días y la tabla diaria con columnas explícitas
+      function renderDailyLogsTable() {
+        const strip = document.getElementById('block-totals-strip');
+        const tbody = document.getElementById('daily-log-tbody');
+        const statsA = computeFeedPeriodStats('A');
+        const statsB = computeFeedPeriodStats('B');
+
+        if (strip) {
+          strip.innerHTML = `
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-3 text-xs">
+              <div class="font-bold text-emerald-950 mb-1">Totales 5 días — ${escapeHtml(state.feeds.A.name)}</div>
+              <div class="text-slate-700 flex flex-wrap gap-x-4 gap-y-1">
+                <span>Servido: <strong>${statsA.totalServed.toFixed(1)} g</strong></span>
+                <span>Sobrante: <strong>${statsA.totalLeftover.toFixed(1)} g</strong></span>
+                <span>Consumo: <strong>${statsA.totalIntake.toFixed(1)} g</strong></span>
+                <span>Heces frescas: <strong>${statsA.totalFreshFeces.toFixed(1)} g</strong></span>
+                <span>Heces secas: <strong>${statsA.totalDryFeces.toFixed(1)} g</strong></span>
+              </div>
+            </div>
+            <div class="rounded-xl border border-amber-200 bg-amber-50/60 px-4 py-3 text-xs">
+              <div class="font-bold text-amber-950 mb-1">Totales 5 días — ${escapeHtml(state.feeds.B.name)}</div>
+              <div class="text-slate-700 flex flex-wrap gap-x-4 gap-y-1">
+                <span>Servido: <strong>${statsB.totalServed.toFixed(1)} g</strong></span>
+                <span>Sobrante: <strong>${statsB.totalLeftover.toFixed(1)} g</strong></span>
+                <span>Consumo: <strong>${statsB.totalIntake.toFixed(1)} g</strong></span>
+                <span>Heces frescas: <strong>${statsB.totalFreshFeces.toFixed(1)} g</strong></span>
+                <span>Heces secas: <strong>${statsB.totalDryFeces.toFixed(1)} g</strong></span>
+              </div>
+            </div>
+          `;
+        }
+
+        if (!tbody) return;
+
+        tbody.innerHTML = state.dailyLogs.map((row, idx) => {
+          const isDay6Divider = row.day === 6 ? 'border-t-4 border-amber-400' : '';
+          const feedObj = state.feeds[row.assignedFeed];
+          const badge = row.assignedFeed === 'A'
+            ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 font-bold">${escapeHtml(feedObj?.name || 'Alimento A')}</span>`
+            : `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-950 font-bold">${escapeHtml(feedObj?.name || 'Alimento B')}</span>`;
+
+          const dayDigest = row.intakeGrams > 0
+            ? `${calcDigestibilityPct(row.intakeGrams, row.dryFeces, feedObj?.dmPercent || 100).toFixed(1)}%`
+            : '—';
+
+          const dayLabel = row.day <= 5
+            ? `Día ${row.day} <span class="text-[10px] text-slate-400">(P1)</span>`
+            : `Día ${row.day} <span class="text-[10px] text-amber-700">(D${row.day - 5} P2)</span>`;
+
+          return `
+            <tr class="${isDay6Divider} hover:bg-slate-50/70">
+              <td class="py-2 px-2.5 font-bold text-slate-900 whitespace-nowrap">${dayLabel}</td>
+              <td class="py-2 px-2.5 whitespace-nowrap">${badge}</td>
+              <td class="py-2 px-2.5">
+                <input type="number" step="0.1" min="0" data-idx="${idx}" data-field="served" value="${row.served}"
+                  class="log-num w-20 rounded-lg border border-slate-300 px-2 py-1 text-xs font-medium outline-none focus:border-emerald-600" />
+              </td>
+              <td class="py-2 px-2.5">
+                <input type="number" step="0.1" min="0" data-idx="${idx}" data-field="leftover" value="${row.leftover}"
+                  class="log-num w-20 rounded-lg border border-slate-300 px-2 py-1 text-xs font-medium outline-none focus:border-emerald-600" />
+              </td>
+              <td class="py-2 px-2.5">
+                <input type="number" step="0.1" min="0" data-idx="${idx}" data-field="intakeGrams" value="${row.intakeGrams}"
+                  class="log-num w-20 rounded-lg border border-emerald-300 bg-emerald-50/40 px-2 py-1 text-xs font-bold text-slate-900 outline-none focus:border-emerald-600" />
+              </td>
+              <td class="py-2 px-2.5">
+                <input type="number" step="0.1" min="0" data-idx="${idx}" data-field="freshFeces" value="${row.freshFeces}"
+                  class="log-num w-20 rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-900 outline-none focus:border-emerald-600" />
+              </td>
+              <td class="py-2 px-2.5">
+                <input type="number" step="0.1" min="0" data-idx="${idx}" data-field="dryFeces" value="${row.dryFeces}"
+                  class="log-num w-20 rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-900 outline-none focus:border-emerald-600" />
+              </td>
+              <td class="py-2 px-2.5 font-bold text-slate-800 whitespace-nowrap">${dayDigest}</td>
+              <td class="py-2 px-2.5">
+                <input type="number" step="0.1" min="1" max="5" data-idx="${idx}" data-field="behaviorScore" value="${row.behaviorScore}"
+                  class="log-num w-16 rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold outline-none focus:border-emerald-600" />
+              </td>
+              <td class="py-2 px-2.5">
+                <input type="text" data-idx="${idx}" data-field="notes" value="${escapeHtml(row.notes)}" placeholder="Observaciones..."
+                  class="log-txt w-full min-w-[165px] rounded-lg border border-slate-200 px-2 py-1 text-xs text-slate-700 outline-none focus:border-emerald-600" />
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('.log-num').forEach((inp) => {
+          inp.addEventListener('change', (e) => {
+            const idx = Number(e.target.getAttribute('data-idx'));
+            const field = e.target.getAttribute('data-field');
+            const row = state.dailyLogs[idx];
+            if (!row || !field) return;
+
+            let val = Math.max(0, safeNum(e.target.value, 0));
+            if (field === 'behaviorScore') {
+              val = Math.min(5, Math.max(1, val || 3));
+            }
+            row[field] = val;
+
+            // Si edita servido o sobrante, actualiza automáticamente consumo = servido - sobrante
+            if (field === 'served' || field === 'leftover') {
+              row.intakeGrams = Number(Math.max(0, row.served - row.leftover).toFixed(2));
+            }
+
+            saveState();
+            renderDailyLogsTable();
+            renderResultsAndCharts();
+          });
+        });
+
+        tbody.querySelectorAll('.log-txt').forEach((inp) => {
+          inp.addEventListener('change', (e) => {
+            const idx = Number(e.target.getAttribute('data-idx'));
+            const field = e.target.getAttribute('data-field');
+            if (!state.dailyLogs[idx] || !field) return;
+            state.dailyLogs[idx][field] = e.target.value;
+            saveState();
+          });
+        });
+      }
+
+      // Renderiza tarjetas de digestibilidad, desglose de fórmula, tabla resumen y gráficas
+      function renderResultsAndCharts() {
+        const statsA = computeFeedPeriodStats('A');
+        const statsB = computeFeedPeriodStats('B');
+
+        const useDmToggle = document.getElementById('use-dm-toggle');
+        const dmGroup = document.getElementById('dm-inputs-group');
+        const dmA = document.getElementById('dm-feed-A');
+        const dmB = document.getElementById('dm-feed-B');
+
+        if (useDmToggle) useDmToggle.checked = state.useDmAdjustment;
+        if (dmGroup) dmGroup.classList.toggle('hidden', !state.useDmAdjustment);
+        if (dmGroup) dmGroup.classList.toggle('flex', state.useDmAdjustment);
+        if (dmA) dmA.value = state.feeds.A.dmPercent ?? 100;
+        if (dmB) dmB.value = state.feeds.B.dmPercent ?? 100;
+
+        renderDigestibilityCards(statsA, statsB);
+        renderDigestibilityBreakdown(statsA, statsB);
+        renderSummaryTable(statsA, statsB);
+        renderInterpretation(statsA, statsB);
+        renderAllCharts(statsA, statsB);
+      }
+
+      function renderDigestibilityCards(a, b) {
+        const grid = document.getElementById('digestibility-cards-grid');
+        if (!grid) return;
+
+        grid.innerHTML = [
+          { st: a, border: 'border-emerald-300 bg-emerald-50/50', pill: 'bg-emerald-100 text-emerald-900', accent: 'text-emerald-800' },
+          { st: b, border: 'border-amber-300 bg-amber-50/50', pill: 'bg-amber-100 text-amber-950', accent: 'text-amber-800' }
+        ].map(({ st, border, pill, accent }) => `
+          <div class="rounded-2xl border ${border} p-5 space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${pill} mb-1">Bloque de 5 días · 2 codornices</span>
+                <h3 class="text-lg font-bold text-slate-900">${escapeHtml(st.name)}</h3>
+              </div>
+              <div class="text-right">
+                <div class="text-2xl sm:text-3xl font-extrabold ${accent}">${st.digestibilityPct.toFixed(2)}%</div>
+                <div class="text-xs font-semibold text-slate-600">Digestibilidad aparente</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+              <div class="bg-white rounded-xl p-2.5 border border-slate-200/80">
+                <div class="text-[11px] text-slate-500">Consumo (5d)</div>
+                <div class="text-sm font-bold text-slate-900">${st.totalIntake.toFixed(1)} g</div>
+              </div>
+              <div class="bg-white rounded-xl p-2.5 border border-slate-200/80">
+                <div class="text-[11px] text-slate-500">Heces frescas (5d)</div>
+                <div class="text-sm font-bold text-slate-900">${st.totalFreshFeces.toFixed(1)} g</div>
+              </div>
+              <div class="bg-white rounded-xl p-2.5 border border-slate-200/80">
+                <div class="text-[11px] text-slate-500">Heces secas (5d)</div>
+                <div class="text-sm font-bold text-slate-900">${st.totalDryFeces.toFixed(1)} g</div>
+              </div>
+              <div class="bg-white rounded-xl p-2.5 border border-slate-200/80">
+                <div class="text-[11px] text-slate-500">% MS en heces</div>
+                <div class="text-sm font-bold text-slate-900">${st.fecalDmPct.toFixed(2)}%</div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderDigestibilityBreakdown(a, b) {
+        const box = document.getElementById('digestibility-formula-breakdown');
+        if (!box) return;
+
+        box.innerHTML = `
+          <div class="font-bold text-slate-900">Cálculo paso a paso con tus datos acumulados en 5 días (2 codornices):</div>
+          <div>• <strong>${escapeHtml(a.name)}:</strong> ((${a.totalIntake.toFixed(1)} g − ${a.totalDryFeces.toFixed(1)} g) ÷ ${a.totalIntake.toFixed(1)} g) × 100 = <strong>${a.digestibilityPct.toFixed(2)}%</strong> · Heces frescas: ${a.totalFreshFeces.toFixed(1)} g, heces secas: ${a.totalDryFeces.toFixed(1)} g (MS fecal: ${a.fecalDmPct.toFixed(2)}%, humedad fecal: ${a.fecalMoisturePct.toFixed(2)}%).</div>
+          <div>• <strong>${escapeHtml(b.name)}:</strong> ((${b.totalIntake.toFixed(1)} g − ${b.totalDryFeces.toFixed(1)} g) ÷ ${b.totalIntake.toFixed(1)} g) × 100 = <strong>${b.digestibilityPct.toFixed(2)}%</strong> · Heces frescas: ${b.totalFreshFeces.toFixed(1)} g, heces secas: ${b.totalDryFeces.toFixed(1)} g (MS fecal: ${b.fecalDmPct.toFixed(2)}%, humedad fecal: ${b.fecalMoisturePct.toFixed(2)}%).</div>
+        `;
+      }
+
+      function renderSummaryTable(a, b) {
+        const tbody = document.getElementById('summary-comparison-tbody');
+        if (!tbody) return;
+
+        const rows = [
+          { label: 'Digestibilidad aparente (%)', valA: a.digestibilityPct, valB: b.digestibilityPct, dec: 2, unit: '%' },
+          { label: 'Alimento servido total en 5 días (g)', valA: a.totalServed, valB: b.totalServed, dec: 1, unit: ' g' },
+          { label: 'Alimento sobrante total en 5 días (g)', valA: a.totalLeftover, valB: b.totalLeftover, dec: 1, unit: ' g' },
+          { label: 'Consumo total en 5 días — 2 codornices (g)', valA: a.totalIntake, valB: b.totalIntake, dec: 1, unit: ' g' },
+          { label: 'Consumo promedio diario — 2 codornices (g/día)', valA: a.avgIntake, valB: b.avgIntake, dec: 2, unit: ' g/día' },
+          { label: 'Heces frescas acumuladas en 5 días (g)', valA: a.totalFreshFeces, valB: b.totalFreshFeces, dec: 1, unit: ' g' },
+          { label: 'Heces secas acumuladas en 5 días (g)', valA: a.totalDryFeces, valB: b.totalDryFeces, dec: 1, unit: ' g' },
+          { label: 'Materia seca en heces (%)', valA: a.fecalDmPct, valB: b.fecalDmPct, dec: 2, unit: '%' },
+          { label: 'Puntaje promedio de comportamiento (1–5)', valA: a.avgBehavior, valB: b.avgBehavior, dec: 2, unit: ' / 5' }
+        ];
+
+        tbody.innerHTML = rows.map((r) => {
+          const diff = r.valB - r.valA;
+          const sign = diff > 0 ? '+' : '';
+          const fA = `${r.valA.toFixed(r.dec)}${r.unit}`;
+          const fB = `${r.valB.toFixed(r.dec)}${r.unit}`;
+          const fDiff = `${sign}${diff.toFixed(r.dec)}${r.unit}`;
+          return `
+            <tr class="hover:bg-slate-50/70">
+              <td class="py-2.5 px-3.5 font-medium text-slate-800">${escapeHtml(r.label)}</td>
+              <td class="py-2.5 px-3.5 font-bold text-emerald-900">${escapeHtml(fA)}</td>
+              <td class="py-2.5 px-3.5 font-bold text-amber-950">${escapeHtml(fB)}</td>
+              <td class="py-2.5 px-3.5 font-semibold text-slate-700">${escapeHtml(fDiff)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderInterpretation(a, b) {
+        const box = document.getElementById('auto-interpretation-box');
+        if (!box) return;
+
+        const digDiff = b.digestibilityPct - a.digestibilityPct;
+        const higherDigName = digDiff > 0 ? b.name : a.name;
+        const absDigDiff = Math.abs(digDiff).toFixed(2);
+
+        const lines = [
+          `• <strong>Digestibilidad aparente:</strong> <strong>${escapeHtml(higherDigName)}</strong> obtuvo mayor digestibilidad aparente en los 5 días (<strong>${Math.max(a.digestibilityPct, b.digestibilityPct).toFixed(2)}%</strong> frente a <strong>${Math.min(a.digestibilityPct, b.digestibilityPct).toFixed(2)}%</strong>, diferencia de <strong>${absDigDiff} puntos porcentuales</strong>).`,
+          `• <strong>Consumo y heces:</strong> Con <strong>${escapeHtml(a.name)}</strong> consumieron <strong>${a.totalIntake.toFixed(1)} g</strong> y produjeron <strong>${a.totalFreshFeces.toFixed(1)} g</strong> de heces frescas (<strong>${a.totalDryFeces.toFixed(1)} g</strong> secas). Con <strong>${escapeHtml(b.name)}</strong> consumieron <strong>${b.totalIntake.toFixed(1)} g</strong> y produjeron <strong>${b.totalFreshFeces.toFixed(1)} g</strong> de heces frescas (<strong>${b.totalDryFeces.toFixed(1)} g</strong> secas).`
+        ];
+
+        box.innerHTML = lines.map((p) => `<div class="rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2.5">${p}</div>`).join('');
+      }
+
+      function destroyChartIfExists(key) {
+        if (chartInstances[key]) {
+          chartInstances[key].destroy();
+          delete chartInstances[key];
+        }
+      }
+
+      function renderAllCharts(statsA, statsB) {
+        const metricField = document.getElementById('daily-chart-metric')?.value || 'intakeGrams';
+
+        if (typeof Chart !== 'undefined') {
+          // 1. Gráfica de Digestibilidad Aparente (%)
+          const digCtx = document.getElementById('chart-digestibility-canvas')?.getContext('2d');
+          if (digCtx) {
+            destroyChartIfExists('dig');
+            chartInstances.dig = new Chart(digCtx, {
+              type: 'bar',
+              data: {
+                labels: [statsA.name, statsB.name],
+                datasets: [{
+                  label: 'Digestibilidad aparente (%)',
+                  data: [Number(statsA.digestibilityPct.toFixed(2)), Number(statsB.digestibilityPct.toFixed(2))],
+                  backgroundColor: ['#10b981', '#f59e0b'],
+                  borderRadius: 8
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true, max: 100 } }
+              }
+            });
+          }
+
+          // 2. Gráfica de Consumo total, Heces frescas y Heces secas (5 días)
+          const totCtx = document.getElementById('chart-totals-canvas')?.getContext('2d');
+          if (totCtx) {
+            destroyChartIfExists('tot');
+            chartInstances.tot = new Chart(totCtx, {
+              type: 'bar',
+              data: {
+                labels: ['Consumo total (g)', 'Heces frescas (g)', 'Heces secas (g)'],
+                datasets: [
+                  {
+                    label: statsA.name,
+                    data: [Number(statsA.totalIntake.toFixed(1)), Number(statsA.totalFreshFeces.toFixed(1)), Number(statsA.totalDryFeces.toFixed(1))],
+                    backgroundColor: '#10b981',
+                    borderRadius: 6
+                  },
+                  {
+                    label: statsB.name,
+                    data: [Number(statsB.totalIntake.toFixed(1)), Number(statsB.totalFreshFeces.toFixed(1)), Number(statsB.totalDryFeces.toFixed(1))],
+                    backgroundColor: '#f59e0b',
+                    borderRadius: 6
+                  }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true } }
+              }
+            });
+          }
+
+          // 3. Evolución diaria (Días 1–10) con divisor en Día 5
+          const dayCtx = document.getElementById('chart-daily-canvas')?.getContext('2d');
+          if (dayCtx) {
+            destroyChartIfExists('day');
+            const labels = state.dailyLogs.map((r) => `Día ${r.day}`);
+            const values = state.dailyLogs.map((r) => {
+              if (metricField === 'digestibilityPct') {
+                const fObj = state.feeds[r.assignedFeed];
+                return Number(calcDigestibilityPct(r.intakeGrams, r.dryFeces, fObj?.dmPercent || 100).toFixed(1));
+              }
+              return safeNum(r[metricField], 0);
+            });
+            const ptColors = state.dailyLogs.map((r) => r.assignedFeed === 'A' ? '#059669' : '#d97706');
+
+            const day5Plugin = {
+              id: 'day5SplitLine',
+              afterDraw(chart) {
+                const { ctx, chartArea, scales } = chart;
+                if (!chartArea || !scales.x) return;
+                const xPos = scales.x.getPixelForValue(4.5);
+                ctx.save();
+                ctx.beginPath();
+                ctx.setLineDash([6, 5]);
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#ef4444';
+                ctx.moveTo(xPos, chartArea.top);
+                ctx.lineTo(xPos, chartArea.bottom);
+                ctx.stroke();
+                ctx.fillStyle = '#b91c1c';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.fillText('Día 5 → Día 6', Math.min(xPos + 6, chartArea.right - 85), chartArea.top + 14);
+                ctx.restore();
+              }
+            };
+
+            chartInstances.day = new Chart(dayCtx, {
+              type: 'line',
+              data: {
+                labels,
+                datasets: [{
+                  label: 'Registro diario',
+                  data: values,
+                  borderColor: '#0f172a',
+                  backgroundColor: 'rgba(15, 23, 42, 0.08)',
+                  pointBackgroundColor: ptColors,
+                  pointBorderColor: ptColors,
+                  pointRadius: 5,
+                  tension: 0.2,
+                  fill: true
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: metricField !== 'digestibilityPct' } }
+              },
+              plugins: [day5Plugin]
+            });
+          }
+
+          // 4. Composición porcentual de la fórmula de 10 kg (Dieta propia)
+          const formCtx = document.getElementById('chart-formula-canvas')?.getContext('2d');
+          if (formCtx) {
+            destroyChartIfExists('form');
+            const ings = state.feeds.A.ingredients || [];
+            const sumG = ings.reduce((s, i) => s + Math.max(0, safeNum(i.grams, 0)), 0) || 1;
+            const palette = ['#16a34a', '#2563eb', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#64748b', '#84cc16'];
+
+            chartInstances.form = new Chart(formCtx, {
+              type: 'doughnut',
+              data: {
+                labels: ings.map((i) => i.name),
+                datasets: [{
+                  data: ings.map((i) => Number(((Math.max(0, safeNum(i.grams, 0)) / sumG) * 100).toFixed(2))),
+                  backgroundColor: ings.map((_, idx) => palette[idx % palette.length])
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } }
+              }
+            });
+          }
+        } else {
+          // Respaldo visual claro sin conexión a internet
+          renderFallbackDiagrams(statsA, statsB, metricField);
+        }
+      }
+
+      function renderFallbackDiagrams(statsA, statsB, metricField) {
+        const w1 = document.getElementById('chart-digestibility-wrap');
+        const w2 = document.getElementById('chart-totals-wrap');
+        const w3 = document.getElementById('chart-daily-wrap');
+        const w4 = document.getElementById('chart-formula-wrap');
+
+        if (w1) {
+          w1.innerHTML = `<div class="h-full flex flex-col justify-center gap-4 px-2">
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1"><span>${escapeHtml(statsA.name)}</span><span>${statsA.digestibilityPct.toFixed(2)}%</span></div>
+              <div class="h-5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-500" style="width:${Math.min(100, Math.max(0, statsA.digestibilityPct))}%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1"><span>${escapeHtml(statsB.name)}</span><span>${statsB.digestibilityPct.toFixed(2)}%</span></div>
+              <div class="h-5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-amber-500" style="width:${Math.min(100, Math.max(0, statsB.digestibilityPct))}%"></div></div>
+            </div>
+          </div>`;
+        }
+
+        if (w2) {
+          const maxTot = Math.max(1, statsA.totalIntake, statsB.totalIntake, statsA.totalFreshFeces, statsB.totalFreshFeces);
+          w2.innerHTML = `<div class="h-full flex flex-col justify-center gap-3 text-xs">
+            <div><div class="font-bold text-emerald-900">${escapeHtml(statsA.name)}: Consumo ${statsA.totalIntake.toFixed(1)} g · Heces frescas ${statsA.totalFreshFeces.toFixed(1)} g · Heces secas ${statsA.totalDryFeces.toFixed(1)} g</div>
+            <div class="h-3 bg-emerald-500 rounded-full mt-1" style="width:${Math.round((statsA.totalIntake / maxTot) * 100)}%"></div></div>
+            <div><div class="font-bold text-amber-900">${escapeHtml(statsB.name)}: Consumo ${statsB.totalIntake.toFixed(1)} g · Heces frescas ${statsB.totalFreshFeces.toFixed(1)} g · Heces secas ${statsB.totalDryFeces.toFixed(1)} g</div>
+            <div class="h-3 bg-amber-500 rounded-full mt-1" style="width:${Math.round((statsB.totalIntake / maxTot) * 100)}%"></div></div>
+          </div>`;
+        }
+
+        if (w3) {
+          const vals = state.dailyLogs.map((r) => safeNum(r[metricField], 0));
+          const maxV = Math.max(1, ...vals);
+          w3.innerHTML = `<div class="h-full flex items-end gap-1.5 pt-4">${
+            state.dailyLogs.map((r, idx) => {
+              const v = vals[idx];
+              const pct = Math.max(6, Math.round((v / maxV) * 100));
+              const clr = r.assignedFeed === 'A' ? 'bg-emerald-500' : 'bg-amber-500';
+              const div = r.day === 6 ? 'border-l-2 border-rose-500 pl-1' : '';
+              return `<div class="flex-1 flex flex-col items-center ${div}">
+                <span class="text-[10px] font-bold mb-1">${v}</span>
+                <div class="w-full ${clr} rounded-t-md" style="height:${pct}%"></div>
+                <span class="text-[10px] text-slate-500 mt-1">D${r.day}</span>
+              </div>`;
+            }).join('')
+          }</div>`;
+        }
+
+        if (w4) {
+          const ings = state.feeds.A.ingredients || [];
+          const sumG = ings.reduce((s, i) => s + Math.max(0, safeNum(i.grams, 0)), 0) || 1;
+          w4.innerHTML = `<div class="h-full overflow-y-auto space-y-1.5 text-xs">${
+            ings.map((i) => {
+              const pct = ((Math.max(0, safeNum(i.grams, 0)) / sumG) * 100).toFixed(1);
+              return `<div class="flex justify-between bg-slate-50 px-2.5 py-1.5 rounded-lg"><span>${escapeHtml(i.name)}</span><strong>${pct}%</strong></div>`;
+            }).join('')
+          }</div>`;
+        }
+      }
+
+      function exportJSON() {
+        const payload = {
+          app: 'ensayo_5x5_codornices_digestibilidad',
+          exportedAt: new Date().toISOString(),
+          currentTrial: state,
+          savedTrials
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'ensayo_codornices_5x5_digestibilidad.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Respaldo JSON descargado.', 'success');
+      }
+
+      function exportCSV() {
+        const headers = ['Dia', 'Bloque', 'Alimento', 'Servido_g', 'Sobrante_g', 'Consumo_g', 'Heces_frescas_g', 'Heces_secas_g', 'Digestibilidad_pct', 'Comportamiento_1_5', 'Observaciones'];
+        const lines = [headers.join(',')];
+        state.dailyLogs.forEach((r) => {
+          const fObj = state.feeds[r.assignedFeed];
+          const dig = calcDigestibilityPct(r.intakeGrams, r.dryFeces, fObj?.dmPercent || 100).toFixed(2);
+          lines.push([
+            r.day,
+            r.period,
+            `"${String(fObj?.name || r.assignedFeed).replace(/"/g, '""')}"`,
+            r.served,
+            r.leftover,
+            r.intakeGrams,
+            r.freshFeces,
+            r.dryFeces,
+            dig,
+            r.behaviorScore,
+            `"${String(r.notes || '').replace(/"/g, '""')}"`
+          ].join(','));
+        });
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'registro_diario_codornices_5x5.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Archivo CSV descargado.', 'success');
+      }
+
+      function handleImportJSON(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || ''));
+            const candidate = parsed?.currentTrial || parsed;
+            if (!candidate || !Array.isArray(candidate.dailyLogs) || candidate.dailyLogs.length !== 10) {
+              showToast('El archivo JSON no tiene un formato válido de 10 días.', 'warning');
+              return;
+            }
+            state = normalizeState(candidate, createInitialState('blank'));
+            if (Array.isArray(parsed?.savedTrials)) {
+              savedTrials = parsed.savedTrials;
+              persistVault();
+            }
+            saveState(false);
+            renderAll();
+            showToast('Datos importados y guardados correctamente.', 'success');
+          } catch (err) {
+            console.error(err);
+            showToast('No se pudo leer el archivo JSON.', 'warning');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function renderAll() {
+        applyStepVisibility();
+        renderTrialsVault();
+        renderFeedsSection();
+        renderRequirements();
+        renderDailyLogsTable();
+        renderResultsAndCharts();
+        updateSaveStatusUI();
+      }
+
+      function initEvents() {
+        document.querySelectorAll('.step-nav-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            state.activeStepView = e.currentTarget.getAttribute('data-step-view') || 'all';
+            saveState();
+            applyStepVisibility();
+            if (state.activeStepView === '3') {
+              renderResultsAndCharts();
+            }
+          });
+        });
+
+        document.getElementById('btn-save-now')?.addEventListener('click', () => saveState(true));
+
+        document.getElementById('btn-load-user-trial')?.addEventListener('click', () => {
+          requestConfirmation('¿Cargar tus datos exactos del ensayo (fórmula de 10 kg de Dieta propia + 5 días Dieta propia + 5 días Alimento Solla)?', () => {
+            state = createInitialState('user_data');
+            saveState(false);
+            renderAll();
+            showToast('Tus datos del ensayo (Dieta propia + Alimento Solla) fueron cargados.', 'success');
+          });
+        });
+
+        document.getElementById('btn-reset-all')?.addEventListener('click', () => {
+          requestConfirmation('¿Restablecer la aplicación con tus datos precargados del ensayo?', () => {
+            state = createInitialState('user_data');
+            saveState(false);
+            renderAll();
+            showToast('Datos del ensayo restablecidos.', 'info');
+          });
+        });
+
+        document.getElementById('btn-new-clean-trial')?.addEventListener('click', () => {
+          requestConfirmation('¿Crear un ensayo en blanco para llenar desde cero?', () => {
+            state = createInitialState('blank');
+            state.trialName = `Ensayo nuevo (${formatDateTimeNow()})`;
+            saveState(false);
+            renderAll();
+            showToast('Ensayo limpio creado.', 'success');
+          });
+        });
+
+        document.getElementById('trial-name-input')?.addEventListener('change', (e) => {
+          state.trialName = e.target.value.trim() || 'Ensayo 5+5 días';
+          saveState(false);
+          renderTrialsVault();
+        });
+
+        document.getElementById('btn-save-trial-snapshot')?.addEventListener('click', saveTrialSnapshot);
+        document.getElementById('btn-load-trial-snapshot')?.addEventListener('click', () => {
+          loadTrialById(document.getElementById('saved-trials-select')?.value || '');
+        });
+        document.getElementById('btn-delete-trial-snapshot')?.addEventListener('click', () => {
+          deleteTrialById(document.getElementById('saved-trials-select')?.value || '');
+        });
+
+        document.getElementById('tab-feed-A')?.addEventListener('click', () => {
+          state.activeFeedTab = 'A';
+          saveState();
+          renderFeedsSection();
+        });
+
+        document.getElementById('tab-feed-B')?.addEventListener('click', () => {
+          state.activeFeedTab = 'B';
+          saveState();
+          renderFeedsSection();
+        });
+
+        document.getElementById('order-select')?.addEventListener('change', (e) => {
+          state.order = e.target.value === 'BA' ? 'BA' : 'AB';
+          state.dailyLogs.forEach((row, idx) => {
+            row.period = idx < 5 ? 1 : 2;
+            row.assignedFeed = idx < 5 ? state.order[0] : state.order[1];
+          });
+          saveState();
+          renderAll();
+          showToast('Orden de los bloques de 5 días actualizado.', 'info');
+        });
+
+        document.getElementById('stage-select')?.addEventListener('change', (e) => {
+          state.stage = e.target.value === 'inicio' ? 'inicio' : 'postura';
+          saveState();
+          renderRequirements();
+          renderResultsAndCharts();
+        });
+
+        document.getElementById('btn-restore-stage-req')?.addEventListener('click', () => {
+          state.requirements[state.stage] = cloneDeep(DEFAULT_REQUIREMENTS[state.stage]);
+          saveState();
+          renderRequirements();
+          renderResultsAndCharts();
+          showToast('Rangos de referencia restaurados.', 'success');
+        });
+
+        document.getElementById('btn-recalc-consumption')?.addEventListener('click', () => {
+          state.dailyLogs.forEach((row) => {
+            row.intakeGrams = Number(Math.max(0, safeNum(row.served, 0) - safeNum(row.leftover, 0)).toFixed(2));
+          });
+          saveState();
+          renderDailyLogsTable();
+          renderResultsAndCharts();
+          showToast('Consumo recalculado como Servido − Sobrante en los 10 días.', 'success');
+        });
+
+        document.getElementById('btn-clear-daily-logs')?.addEventListener('click', () => {
+          requestConfirmation('¿Dejar en cero los registros diarios de los Días 1 al 10?', () => {
+            state.dailyLogs = createUserDailyLogs(state.order, 'blank');
+            saveState(false);
+            renderDailyLogsTable();
+            renderResultsAndCharts();
+            showToast('Registros diarios limpiados.', 'info');
+          });
+        });
+
+        document.getElementById('use-dm-toggle')?.addEventListener('change', (e) => {
+          state.useDmAdjustment = Boolean(e.target.checked);
+          saveState();
+          renderResultsAndCharts();
+        });
+
+        document.getElementById('dm-feed-A')?.addEventListener('change', (e) => {
+          state.feeds.A.dmPercent = Math.min(100, Math.max(10, safeNum(e.target.value, 100)));
+          saveState();
+          renderResultsAndCharts();
+        });
+
+        document.getElementById('dm-feed-B')?.addEventListener('change', (e) => {
+          state.feeds.B.dmPercent = Math.min(100, Math.max(10, safeNum(e.target.value, 100)));
+          saveState();
+          renderResultsAndCharts();
+        });
+
+        document.getElementById('daily-chart-metric')?.addEventListener('change', () => {
+          renderResultsAndCharts();
+        });
+
+        document.getElementById('btn-export-json')?.addEventListener('click', exportJSON);
+        document.getElementById('btn-export-csv')?.addEventListener('click', exportCSV);
+        document.getElementById('import-json-input')?.addEventListener('change', (e) => {
+          const f = e.target.files?.[0];
+          if (f) handleImportJSON(f);
+          e.target.value = '';
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        initEvents();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
